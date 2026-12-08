@@ -1,103 +1,142 @@
-# AgentScope Assistant
+# DIIAI-19 — Create an Agent Using AgentScope
 
-A small chat assistant built with [AgentScope](https://docs.agentscope.io/en/versions/2.0.12/quickstart) **2.0.12** and a Streamlit interface.
+**Internship Organization:** National Informatics Centre (NIC), Bhubaneswar  
+**Assignment ID:** DIIAI-19  
+**Assignment:** Create an Agent Using AgentScope
 
-You type a message. An AgentScope `Agent` sends it to a configured chat model and the page shows the reply. The same agent object keeps the conversation, so later messages can refer to earlier ones.
+## Overview
 
-Python 3.11 or newer is required. The code in this repository was checked against AgentScope 2.0.12 on Python 3.15.
+This project is a simple AI chat assistant developed using **AgentScope 2.0.12** and **Streamlit**.
+
+The application allows users to interact with an AI assistant through a web-based chat interface. User messages are processed by an AgentScope `Agent`, which communicates with a configured Large Language Model (LLM) and displays the generated response.
+
+The same agent object maintains conversation context, allowing the assistant to refer to previous messages. Users can also start a new conversation to clear the previous context.
+
+The project supports three LLM providers: OpenAI, DashScope, and Ollama.
+
+## Objectives
+
+- Set up the AgentScope development environment.
+- Understand the basic AgentScope architecture.
+- Create a simple assistant agent.
+- Configure the LLM model.
+- Send user messages to the agent.
+- Display the agent's response.
+- Handle basic errors and missing API configurations.
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python 3.11+ | Programming language |
+| AgentScope 2.0.12 | AI agent development framework |
+| Streamlit | Web-based chat interface |
+| OpenAI | LLM provider |
+| DashScope | LLM provider |
+| Ollama | Local LLM provider |
+| python-dotenv | Environment variable management |
 
 ## Architecture
 
-```
-User message
-    ↓
-Assistant agent     AgentScope Agent (name, system prompt, memory)
-    ↓
-LLM model           OpenAI, DashScope, or Ollama chat model
-    ↓
-Agent processing    Agent.reply(UserMsg(...))
-    ↓
-Agent response      reply.get_text_content()
-    ↓
-Display             Streamlit chat
-```
-
-| Piece | Responsibility | Where it lives |
-| --- | --- | --- |
-| User message | Text from the chat box, wrapped as `UserMsg` | `app.py`, `agent/assistant.py` |
-| Assistant agent | Role instructions and the reply loop | `agent/assistant.py` |
-| LLM model | Provider credential and model name | `agent/model_config.py` |
-| Agent processing | Calls the model and stores prior turns on the agent | `Agent.reply` |
-| Response | Plain text taken from the assistant message | `agent/assistant.py` |
-| Display | Chat history and errors | `app.py` |
-| Errors | Missing keys and failed replies, without printing secrets | `utils/error_handler.py` |
-
-AgentScope 2.0 does not use the 1.x `agentscope.init()` or `DialogAgent` helpers. This project follows the 2.0 quickstart: construct `Agent` with a `system_prompt` and a chat model.
-
-## Project layout
-
-```
-app.py                  Streamlit chat
-requirements.txt
-.env.example            Placeholder names only
-agent/assistant.py      Create the agent and send a message
-agent/model_config.py   Read .env and build the chat model
-utils/error_handler.py  Configuration and reply errors
+```text
+User Message
+     |
+     v
+Streamlit Chat Interface
+     |
+     v
+AgentScope Assistant Agent
+     |
+     v
+Configured LLM Model
+(OpenAI / DashScope / Ollama)
+     |
+     v
+Agent Processing
+     |
+     v
+Extract Response
+(get_text_content())
+     |
+     v
+Display Response in Streamlit
 ```
 
-## Setup
+## Project Structure
 
-From the project directory:
+```text
+AgentScope-Assistant/
+│
+├── app.py
+├── requirements.txt
+├── .env.example
+│
+├── agent/
+│   ├── assistant.py
+│   └── model_config.py
+│
+└── utils/
+    └── error_handler.py
+```
 
-**Windows**
+### Main Components
 
-```powershell
+| File | Description |
+|---|---|
+| `app.py` | Streamlit chat interface |
+| `agent/assistant.py` | Creates the assistant agent and handles messages |
+| `agent/model_config.py` | Configures the LLM model |
+| `utils/error_handler.py` | Handles configuration and runtime errors |
+| `requirements.txt` | Contains project dependencies |
+| `.env.example` | Provides environment variable placeholders |
+
+## Installation and Setup
+
+### 1. Create a Virtual Environment
+
+**Windows:**
+
+```bash
 python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
+venv\Scripts\activate
 ```
 
-**macOS / Linux**
+**Linux / macOS:**
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
 ```
 
-A virtual environment is already present in this workspace (`venv`). If you use it, activate it and install dependencies with `pip install -r requirements.txt`.
+### 2. Install Dependencies
 
-Edit `.env` and choose one provider. Real keys belong only in `.env`, which is gitignored.
+```bash
+pip install -r requirements.txt
+```
 
-### OpenAI
+### 3. Configure Environment Variables
+
+Create a `.env` file using `.env.example`.
+
+Configure your preferred LLM provider.
+
+**OpenAI:**
 
 ```env
 LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-your-key
+OPENAI_API_KEY=your_api_key
 OPENAI_MODEL=gpt-4.1
 ```
 
-`OPENAI_BASE_URL` is optional. Set it for an OpenAI-compatible endpoint. Leave it blank for the official OpenAI API.
-
-### DashScope
-
-This is the provider in the AgentScope 2.0.12 quickstart.
+**DashScope:**
 
 ```env
 LLM_PROVIDER=dashscope
-DASHSCOPE_API_KEY=your-dashscope-key
+DASHSCOPE_API_KEY=your_api_key
 DASHSCOPE_MODEL=qwen-plus
 ```
 
-### Ollama
-
-No API key. Install the client and run a local model:
-
-```powershell
-pip install ollama
-```
+**Ollama:**
 
 ```env
 LLM_PROVIDER=ollama
@@ -105,27 +144,29 @@ OLLAMA_HOST=http://localhost:11434
 OLLAMA_MODEL=llama3.2
 ```
 
-If `LLM_PROVIDER` is empty, the app uses OpenAI when `OPENAI_API_KEY` is set, otherwise DashScope when `DASHSCOPE_API_KEY` is set. Ollama is selected only with `LLM_PROVIDER=ollama`, so a forgotten key is reported instead of being skipped.
+Keep API keys private. Never upload the actual `.env` file to GitHub.
 
-## Run
+## Running the Application
 
-```powershell
-.\venv\Scripts\Activate.ps1
+Start the Streamlit application:
+
+```bash
 streamlit run app.py
 ```
 
-Open the URL Streamlit prints (usually `http://localhost:8501`).
+Open the local URL provided by Streamlit, usually:
 
-1. Confirm the sidebar shows the provider and model.
-2. Send a message such as `Hello, who are you?`
-3. Send a follow-up such as `What did I just ask you?` to see that the agent kept the conversation.
-4. Use **New conversation** to drop that context and start again.
+```text
+http://localhost:8501
+```
 
-If `.env` has no key, the page explains what to set and does not call the model.
+## How the Application Works
 
-## What happens to a message
+### 1. Agent Creation
 
-`create_assistant()` builds:
+The application creates an AgentScope `Agent` with a name, system prompt, and configured chat model.
+
+Example:
 
 ```python
 Agent(
@@ -138,28 +179,69 @@ Agent(
 )
 ```
 
-`ask()` then runs:
+### 2. Sending a User Message
+
+The user message is passed to the agent using `UserMsg` and `Agent.reply()`.
 
 ```python
-reply = await agent.reply(UserMsg(name="user", content="Hello"))
+reply = await agent.reply(
+    UserMsg(name="user", content="Hello")
+)
+```
+
+### 3. Displaying the Response
+
+The agent's response is extracted using:
+
+```python
 text = reply.get_text_content()
 ```
 
-The next `ask()` on that same object includes the earlier user and assistant messages. **New conversation** creates a new `Agent`, which starts with an empty context.
+The extracted response is then displayed in the Streamlit interface.
 
-## Errors
+### 4. Conversation Memory
 
-| Situation | What you see |
-| --- | --- |
-| No API key and no Ollama selection | A configuration message and no chat box |
-| Unknown `LLM_PROVIDER` | The allowed names: `openai`, `dashscope`, `ollama` |
-| `LLM_TEMPERATURE` is not between 0 and 2 | A configuration message |
-| The provider rejects the key or the network fails | The error text under the message, without the API key |
-| Ollama is selected but the `ollama` package is missing | An install hint |
+The same agent object is reused for subsequent messages, preserving the conversation context.
 
-## Documentation used
+Selecting **New conversation** creates a new agent with an empty conversation context.
 
-APIs were checked against the installed package (`agentscope==2.0.12`) and the matching docs:
+## Error Handling
 
-- [Quickstart (v2.0.12)](https://docs.agentscope.io/en/versions/2.0.12/quickstart)
-- `Agent`, `UserMsg`, `OpenAIChatModel`, `DashScopeChatModel`, and `OllamaChatModel` in the installed library
+The application handles common configuration and runtime errors.
+
+| Error Scenario | Handling |
+|---|---|
+| Missing API key | Displays a configuration message |
+| Invalid LLM provider | Displays supported provider names |
+| Invalid temperature | Validates the allowed range of 0 to 2 |
+| Invalid API credentials | Displays an error without exposing secrets |
+| Network failure | Handles model request errors |
+| Missing Ollama package | Displays an installation hint |
+
+## Documentation
+
+- [AgentScope 2.0.12 Quickstart](https://docs.agentscope.io/en/versions/2.0.12/quickstart)
+- Agent
+- UserMsg
+- OpenAIChatModel
+- DashScopeChatModel
+- OllamaChatModel
+
+## Learning Outcomes
+
+After completing this assignment, the following concepts are understood:
+
+- Basic architecture of AgentScope.
+- Creation of an AI assistant agent.
+- Configuration of different LLM providers.
+- Sending messages using `UserMsg`.
+- Processing messages using `Agent.reply()`.
+- Extracting and displaying LLM responses.
+- Maintaining conversation context.
+- Handling missing API keys and configuration errors.
+
+---
+
+**Assignment:** DIIAI-19 — Assignment 1.3  
+**Project:** AgentScope Assistant  
+**Internship:** National Informatics Centre (NIC), Bhubaneswar
